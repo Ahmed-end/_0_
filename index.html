@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy birthday, Kate</title>
+<meta name="claude:search" content="An animated birthday greeting for Kate. Open it to watch a night garden of flowers bloom, tap to plant more, and blow out the candle to make a wish.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#17103a;--glow:#4a2269;--ink:#fff4fb;--pink:#ff6fae;--gold:#ffd166}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 100%,var(--glow),var(--sky) 70%);color:var(--ink);font-family:Nunito,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;touch-action:manipulation}
+main{position:relative;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 6vh) 20px 0}
+h1{font-family:Pacifico,cursive;font-weight:400;font-size:clamp(2.6rem,11vw,6rem);line-height:1.35;margin:0;text-shadow:0 0 24px var(--pink)}
+p{font-size:clamp(1rem,4vw,1.3rem);max-width:32ch;margin:12px auto;line-height:1.5;text-shadow:0 2px 8px var(--sky)}
+button{pointer-events:auto;font:700 1.05rem Nunito,system-ui,sans-serif;background:var(--gold);color:var(--sky);border:0;border-radius:99px;padding:14px 28px;margin-top:10px;cursor:pointer;box-shadow:0 0 24px #ffd16688}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A garden of blooming flowers"></canvas>
+<main>
+  <h1 id="title">Kate, this is for you</h1>
+  <p id="msg">Turn your sound on. I made this one only for you.</p>
+  <button id="btn">Open your present</button>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),title=document.getElementById('title'),msg=document.getElementById('msg'),btn=document.getElementById('btn');
+let W,H,flowers=[],bits=[],stars=[],step=0,lit=true,audio;
+const colors=['#ff6fae','#ffd166','#c49bff','#ff8a65','#7ee0d0','#fff0f6'];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=()=>colors[Math.random()*colors.length|0];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0);
+stars=Array.from({length:90},()=>[rnd(0,W),rnd(0,H*.8),rnd(.5,1.8),rnd(0,6)]);}
+addEventListener('resize',size);size();
+function flower(px,py,r,delay){flowers.push({px,py,r,born:performance.now()+delay,col:pick(),n:5+(Math.random()*5|0),phase:rnd(0,6)});if(flowers.length>90)flowers.shift();}
+function oval(a,b,w,h,rot,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,w,h,rot,0,7);x.fill();}
+function drawFlower(f,t){const age=(t-f.born)/2200;if(age<0)return;
+const g=Math.min(1,age*1.6),bloom=Math.max(0,Math.min(1,age*1.6-.7)),e=1-Math.pow(1-bloom,3);
+const sway=Math.sin(t/900+f.phase)*7,tx=f.px+sway*g,ty=H-(H-f.py)*g;
+x.strokeStyle='#4fbf8b';x.lineWidth=3;x.beginPath();x.moveTo(f.px,H);x.quadraticCurveTo(f.px-sway*2,(H+ty)/2,tx,ty);x.stroke();
+if(g>.6)oval((f.px+tx)/2+9,(H+ty)/2,13,5,-.6,'#3da878');
+for(let i=0;i<f.n;i++){const a=i/f.n*6.283+Math.sin(t/2000+f.phase)*.3;oval(tx+Math.cos(a)*f.r*.6*e,ty+Math.sin(a)*f.r*.6*e,f.r*.65*e,f.r*.34*e,a,f.col);}
+oval(tx,ty,f.r*.3*e+2,f.r*.3*e+2,0,f.col==='#ffd166'?'#ff8a65':'#ffd166');}
+let wishAt=0;
+function heart(t){const s=Math.min(W/44,H/70),shown=Math.min(48,(t-wishAt-1500)/70);
+for(let i=0;i<shown;i++){const a=i/48*6.283,px=W/2+16*Math.pow(Math.sin(a),3)*s,py=H*.63-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s,r=2.5+Math.sin(t/300+i);
+x.shadowColor='#ff6fae';x.shadowBlur=14;oval(px,py,r,r,0,'#ffe3f0');}x.shadowBlur=0;}
+function burst(px,py,n){for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(1,8);bits.push({px,py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:1,col:pick()});}}
+function cake(t){const cx=W/2,y=H-Math.min(70,H*.09),s=Math.min(1,W/420,H/700);x.save();x.translate(cx,y);x.scale(s,s);
+x.fillStyle='#ff6fae';x.fillRect(-80,-55,160,55);x.fillStyle='#fff0f6';x.fillRect(-84,-68,168,20);
+for(let i=-72;i<=72;i+=24)oval(i,-49,11,9,0,'#fff0f6');
+x.fillStyle='#7ee0d0';x.fillRect(-5,-110,10,42);
+if(lit){const f=Math.sin(t/90)*2;x.shadowColor='#ffd166';x.shadowBlur=30;oval(f/2,-126,8,15+f,0,'#ffd166');}
+x.restore();}
+function loop(t){x.clearRect(0,0,W,H);
+for(const s of stars){x.globalAlpha=.4+.4*Math.sin(t/700+s[3]);oval(s[0],s[1],s[2],s[2],0,'#fff');}x.globalAlpha=1;
+for(const f of flowers)drawFlower(f,t);
+if(step)cake(t);
+if(!lit)heart(t);
+if(step&&Math.random()<.08)bits.push({px:rnd(0,W),py:-10,vx:rnd(-1,1),vy:1,life:2.5,col:pick(),petal:1});
+bits=bits.filter(b=>b.life>0);
+for(const b of bits){b.px+=b.vx+(b.petal?Math.sin(t/400+b.life*5):0);b.py+=b.vy;if(!b.petal)b.vy+=.09;b.life-=b.petal?.004:.012;x.globalAlpha=Math.min(1,b.life);oval(b.px,b.py,b.petal?8:4,b.petal?4:4,b.px/30,b.col);}
+x.globalAlpha=1;requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+function song(){try{audio=audio||new AudioContext();const n={g:392,a:440,b:494,C:523,D:587,E:659,F:698,G:784};
+const seq='g.75 g.25 a1 g1 C1 b2 g.75 g.25 a1 g1 D1 C2 g.75 g.25 G1 E1 C1 b1 a2 F.75 F.25 E1 C1 D1 C2'.split(' ');let at=audio.currentTime+.1;
+for(const k of seq){const d=parseFloat(k.slice(1))*.45,o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=n[k[0]];v.gain.setValueAtTime(.18,at);v.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(v).connect(audio.destination);o.start(at);o.stop(at+d);at+=d;}}catch(e){}}
+function say(h,p,b){title.textContent=h;msg.textContent=p;btn.textContent=b;}
+btn.onclick=()=>{step++;
+if(step===1){song();const n=Math.min(34,W/24+8|0);for(let i=0;i<n;i++)flower(rnd(10,W-10),rnd(H*.62,H*.93),rnd(14,32),i*90);burst(W/2,H*.4,160);
+say('Happy birthday, Kate!','Flowers from a shop fade, so I grew you some that won’t. Tap to plant more, then make a wish.','Blow out the candle');}
+else if(step===2){lit=false;wishAt=performance.now();for(let i=0;i<5;i++)setTimeout(()=>burst(rnd(W*.15,W*.85),rnd(H*.15,H*.55),80),i*350);
+say('Wish sent ✨','I hope it comes true. I’m really glad there’s a day that gave the world you. Ahmed','Celebrate again');}
+else{step=1;lit=true;song();burst(W/2,H*.4,160);say('Happy birthday, Kate!','One more round, because you deserve it. Make another wish.','Blow out the candle');}};
+c.onpointerdown=e=>{if(!step)return;flower(e.clientX,e.clientY,rnd(18,34),0);burst(e.clientX,e.clientY,14);};
+</script>
+</body>
+</html>
